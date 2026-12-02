@@ -1,0 +1,13 @@
+{
+  "uuid": "ib-macos-menubar@ibkhaleal.github.io",
+  "name": "iB macOS Menu Bar",
+  "description": "Authentic macOS-style top menu bar for GNOME Shell: bold active application menu and File, Edit, View, Window, and Help menus on the left, Spotlight Search and Control Center buttons, macOS indicator ordering, and the clock on the far right.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48"
+  ],
+  "url": "https://github.com/ibkhaleal/ib-macos-menubar",
+  "version-name": "1.0.0"
+}

@@ -1,0 +1,45 @@
+#panel.ib-macos-menubar {
+  height: 30px;
+  font-size: 13px;
+}
+
+#panel.ib-macos-menubar .panel-button.macos-app-btn {
+  -natural-hpadding: 8px;
+  -minimum-hpadding: 6px;
+}
+
+#panel.ib-macos-menubar .panel-button.macos-app-btn StLabel {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+#panel.ib-macos-menubar .panel-button.macos-menu-btn {
+  -natural-hpadding: 7px;
+  -minimum-hpadding: 5px;
+}
+
+#panel.ib-macos-menubar .panel-button.macos-menu-btn StLabel {
+  font-weight: 400;
+  font-size: 13px;
+  opacity: 0.94;
+}
+
+#panel.ib-macos-menubar .panel-button.macos-icon-btn {
+  -natural-hpadding: 6px;
+  -minimum-hpadding: 5px;
+}
+
+#panel.ib-macos-menubar .panel-button.macos-icon-btn StIcon {
+  icon-size: 15px;
+}
+
+#panel.ib-macos-menubar .panel-button#panelActivities {
+  background-size: 17px 17px;
+  width: 22px;
+  height: 22px;
+}
+
+#panel.ib-macos-menubar .clock-display {
+  font-weight: 500;
+  font-size: 13px;
+}
