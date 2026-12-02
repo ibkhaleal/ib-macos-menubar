@@ -26,10 +26,13 @@ const APP_SHORT_NAMES = {
 export default class IBMacOSMenuBarExtension extends Extension {
   enable() {
     this._buttons = [];
+    this._menuSignals = [];
     this._reordering = false;
     this._origIndicatorOrder = null;
     this._origDateMenuIndex = null;
     this._layoutIdleId = null;
+    this._spotlightSignalId = null;
+    this._controlCenterSignalId = null;
     this._tracker = Shell.WindowTracker.get_default();
 
     Main.panel.add_style_class_name(PANEL_STYLE_CLASS);
@@ -110,7 +113,33 @@ export default class IBMacOSMenuBarExtension extends Extension {
     }
     this._origDateMenuIndex = null;
 
-    // Destroy all buttons we added
+    // Disconnect menu signals
+    if (this._menuSignals) {
+      for (const { menu, id } of this._menuSignals) {
+        menu.disconnect(id);
+      }
+      this._menuSignals = null;
+    }
+
+    // Disconnect and destroy right-side buttons
+    if (this._spotlightBtn) {
+      if (this._spotlightSignalId) {
+        this._spotlightBtn.disconnect(this._spotlightSignalId);
+        this._spotlightSignalId = null;
+      }
+      this._spotlightBtn.destroy();
+      this._spotlightBtn = null;
+    }
+    if (this._controlCenterBtn) {
+      if (this._controlCenterSignalId) {
+        this._controlCenterBtn.disconnect(this._controlCenterSignalId);
+        this._controlCenterSignalId = null;
+      }
+      this._controlCenterBtn.destroy();
+      this._controlCenterBtn = null;
+    }
+
+    // Destroy all left-side menu buttons we added
     if (this._buttons) {
       for (const btn of this._buttons) {
         btn.destroy();
@@ -121,8 +150,6 @@ export default class IBMacOSMenuBarExtension extends Extension {
     Main.panel.remove_style_class_name(PANEL_STYLE_CLASS);
 
     this._appLabel = null;
-    this._spotlightBtn = null;
-    this._controlCenterBtn = null;
     this._tracker = null;
     this._reordering = false;
   }
@@ -154,12 +181,13 @@ export default class IBMacOSMenuBarExtension extends Extension {
       y_align: Clutter.ActorAlign.CENTER,
     });
     btn.add_child(label);
-    btn.menu.connect('open-state-changed', (_menu, isOpen) => {
+    const openSignalId = btn.menu.connect('open-state-changed', (_menu, isOpen) => {
       if (isOpen) {
         btn.menu.removeAll();
         populateFn(btn.menu);
       }
     });
+    this._menuSignals.push({ menu: btn.menu, id: openSignalId });
     Main.panel.addToStatusArea(role, btn, index, 'left');
     this._buttons.push(btn);
     return { btn, label };
@@ -307,7 +335,7 @@ export default class IBMacOSMenuBarExtension extends Extension {
       gicon: this._loadBundledIcon('spotlight-search-symbolic.svg'),
       style_class: 'system-status-icon',
     }));
-    searchBtn.connect('button-press-event', () => {
+    this._spotlightSignalId = searchBtn.connect('button-press-event', () => {
       if (Main.overview.visible) {
         Main.overview.hide();
       } else {
@@ -316,7 +344,6 @@ export default class IBMacOSMenuBarExtension extends Extension {
       return Clutter.EVENT_STOP;
     });
     Main.panel.addToStatusArea('ib-macos-spotlight', searchBtn, 10, 'right');
-    this._buttons.push(searchBtn);
     this._spotlightBtn = searchBtn;
 
     // Control Center button
@@ -326,13 +353,12 @@ export default class IBMacOSMenuBarExtension extends Extension {
       gicon: this._loadBundledIcon('control-center-symbolic.svg'),
       style_class: 'system-status-icon',
     }));
-    ccBtn.connect('button-press-event', () => {
+    this._controlCenterSignalId = ccBtn.connect('button-press-event', () => {
       const qs = Main.panel?.statusArea?.quickSettings;
       if (qs?.menu) qs.menu.toggle();
       return Clutter.EVENT_STOP;
     });
     Main.panel.addToStatusArea('ib-macos-control-center', ccBtn, 11, 'right');
-    this._buttons.push(ccBtn);
     this._controlCenterBtn = ccBtn;
   }
 
